@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Новости — NewsFeed{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">НОВОСТИ И СОБЫТИЯ</p>
+    <h1>Будьте в курсе<br><span>главного.</span></h1>
+    <p class="hero-text">Свежие публикации, полезные материалы и новости в одном месте.</p>
+  </div>
+  <div class="hero-orb">N</div>
+</section>
+<form class="searchbar" method="get" action="{{ url_for('index') }}">
+  <span>⌕</span>
+  <input name="q" value="{{ search }}" placeholder="Найти новость по заголовку или тексту...">
+  {% if selected_tag %}<input type="hidden" name="tag" value="{{ selected_tag }}">{% endif %}
+  <button type="submit">Найти</button>
+</form>
+<div class="section-heading">
+  <div><p class="eyebrow">ЛЕНТА ПУБЛИКАЦИЙ</p><h2>Последние новости</h2></div>
+  <span class="muted">Найдено: {{ total }}</span>
+</div>
+<div class="tag-list">
+  <a class="tag-chip {% if not selected_tag %}active{% endif %}" href="{{ url_for('index', q=search) }}">Все темы</a>
+  {% for tag in tags %}
+    <a class="tag-chip {% if selected_tag == tag.id %}active{% endif %}" href="{{ url_for('index', q=search, tag=tag.id) }}">{{ tag.name }}</a>
+  {% endfor %}
+</div>
+{% if items %}
+<div class="news-grid">
+  {% for entry in items %}
+  <article class="news-card">
+    <div class="card-art art-{{ loop.index % 4 }}"><span>NEWS / {{ "%02d"|format(entry.news.id) }}</span><b>{{ entry.news.title[:1] }}</b></div>
+    <div class="card-body">
+      <div class="card-meta">{{ entry.news.created_at[:10] }}</div>
+      <h3><a href="{{ url_for('news_detail', news_id=entry.news.id) }}">{{ entry.news.title }}</a></h3>
+      <p>{{ entry.news.summary }}</p>
+      <div class="card-tags">{% for tag in entry.tags %}<span>{{ tag.name }}</span>{% endfor %}</div>
+      <a class="read-more" href="{{ url_for('news_detail', news_id=entry.news.id) }}">Читать новость <b>→</b></a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<nav class="pagination" aria-label="Страницы">
+  {% if page > 1 %}<a href="{{ url_for('index', q=search, tag=selected_tag, page=page-1) }}">← Назад</a>{% endif %}
+  <span>Страница {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a href="{{ url_for('index', q=search, tag=selected_tag, page=page+1) }}">Далее →</a>{% endif %}
+</nav>
+{% else %}
+<div class="empty"><h3>Ничего не найдено</h3><p>Измените запрос или выберите другую тему.</p><a href="{{ url_for('index') }}">Сбросить фильтры</a></div>
+{% endif %}
+{% endblock %}

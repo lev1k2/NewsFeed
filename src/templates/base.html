@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NewsFeed{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">N</span> NewsFeed</a>
+  <nav>
+    <a href="{{ url_for('index') }}">Новости</a>
+    {% if session.get('admin_id') %}
+      <a href="{{ url_for('add_news') }}">Добавить новость</a>
+      <span class="user-label">{{ session.get('username') }}</span>
+      <a class="nav-button" href="{{ url_for('logout') }}">Выйти</a>
+    {% else %}
+      <a class="nav-button" href="{{ url_for('login') }}">Вход</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>NewsFeed · Учебный проект МДК 02.02</footer>
+</body>
+</html>
