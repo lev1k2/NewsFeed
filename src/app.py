@@ -193,7 +193,9 @@ def add_news():
         raw_tags = request.form.get("tags", "")
         if not title or not summary or not content:
             flash("Заполните заголовок, краткое описание и текст новости.", "danger")
-        else:
+        elif len(title) > 200:
+            flash("Заголовок не должен превышать 200 символов.", "danger")
+         else:
             with get_db() as db:
                 cur = db.execute(
                     "INSERT INTO news (title, summary, content) VALUES (?, ?, ?)",
